@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jardel_Bet - Laboratório Didático de Estatística e Apostas</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            userBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a'
+            },
+            houseRed: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              900: '#7f1d1d'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f3f4f6;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+
+  <!-- HEADER / NAVBAR -->
+  <header class="border-b border-slate-800 bg-slate-950/80 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+          <i class="fa-solid fa-calculator text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-black tracking-tight text-white flex items-center gap-2">
+            Jardel<span class="text-blue-500">Bet</span>
+            <span class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-bold">Laboratório Didático</span>
+          </h1>
+          <p class="text-xs text-slate-400">A Matemática Real por trás dos Jogos de Azar</p>
+        </div>
+      </div>
+
+      <!-- User EduCoins Balance Banner -->
+      <div id="topBalanceWidget" class="hidden sm:flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-coins text-amber-400 text-lg"></i>
+          <div>
+            <span class="text-[10px] text-slate-400 block font-semibold uppercase">Saldo do Estudante</span>
+            <span id="userBalanceHeader" class="text-base font-extrabold text-amber-400">100.00 JardelCoins</span>
+          </div>
+        </div>
+        <button onclick="resetBalance()" title="Reiniciar Saldo Fictício" class="ml-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition text-xs">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow">
+    
+    <!-- Pedagogical Alert Banner -->
+    <div class="mb-6 p-4 rounded-xl bg-gradient-to-r from-blue-950/40 via-purple-950/30 to-red-950/40 border border-slate-800 flex items-start gap-3">
+      <div class="p-2 bg-blue-500/20 text-blue-400 rounded-lg shrink-0 mt-0.5">
+        <i class="fa-solid fa-graduation-cap text-lg"></i>
+      </div>
+      <div class="text-xs text-slate-300 space-y-1">
+        <h3 class="font-bold text-white text-sm">Objetivo Educacional & Estatístico</h3>
+        <p>
+          Este simulador utiliza <strong>moedas fictícias (EduCoins)</strong> para demonstrar que, devido à expectativa matemática negativa e ao House Edge (vantagem da casa), <strong>a longo prazo a casa sempre vence</strong>. Teste as probabilidades e analise os gráficos de evolução!
+        </p>
+      </div>
+    </div>
+
+    <!-- MAIN TWO-COLUMN LAYOUT -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- ==================================================== -->
+      <!-- LEFT COLUMN: LOGIN, PROFILE & GLOBAL METRICS (LG: 4) -->
+      <!-- ==================================================== -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- Auth & Profile Card -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-bold text-slate-100 flex items-center gap-2">
+              <i class="fa-solid fa-user-circle text-blue-500"></i>
+              <span id="authCardTitle">Identificação do Estudante</span>
+            </h2>
+            <span id="authStatusBadge" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-semibold">Visitante</span>
+          </div>
+
+          <!-- Login Form (Visible when logged out) -->
+          <form id="loginForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Nome de Usuário / Estudante</label>
+              <div class="relative">
+                <i class="fa-solid fa-user absolute left-3 top-3 text-slate-500 text-xs"></i>
+                <input type="text" id="usernameInput" required placeholder="Ex: aluno_matematica"
+                  class="w-full bg-slate-900 border border-slate-800 rounded-xl py-2 pl-8 pr-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Senha Didática</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-500 text-xs"></i>
+                <input type="password" id="passwordInput" required placeholder="••••••••"
+                  class="w-full bg-slate-900 border border-slate-800 rounded-xl py-2 pl-8 pr-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition">
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i> Entrar / Criar Perfil
+            </button>
+            <p class="text-[11px] text-slate-500 text-center">Os dados e o histórico serão armazenados de forma fictícia.</p>
+          </form>
+
+          <!-- User Profile Details (Visible when logged in) -->
+          <div id="userProfilePanel" class="hidden space-y-4">
+            <div class="bg-slate-900/90 border border-blue-500/20 p-3.5 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-400">Estudante Conectado:</span>
+                <h3 id="profileUsername" class="text-base font-extrabold text-blue-400">Aluno</h3>
+              </div>
+              <button onclick="logoutUser()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+              </button>
+            </div>
+
+            <!-- Dynamic Balance Card -->
+            <div class="bg-gradient-to-br from-blue-900/40 to-slate-900 border border-blue-500/30 p-4 rounded-xl space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-blue-200 font-semibold uppercase tracking-wider">Saldo em JardelCoins</span>
+                <i class="fa-solid fa-wallet text-blue-400 text-base"></i>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span id="userBalanceDisplay" class="text-2xl font-black text-amber-400">100.00</span>
+                <span class="text-xs text-slate-400 font-medium">JardelCoins</span>
+              </div>
+              <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800 mt-1">
+                <div id="balanceProgressBar" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Individual Stats -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+                <span class="text-slate-400 block text-[10px]">Apostas</span>
+                <span id="statTotalBets" class="font-bold text-slate-200 text-sm">0</span>
+              </div>
+              <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+                <span class="text-blue-400 block text-[10px]">Vitórias</span>
+                <span id="statWins" class="font-bold text-blue-400 text-sm">0</span>
+              </div>
+              <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+                <span class="text-red-400 block text-[10px]">Derrotas</span>
+                <span id="statLosses" class="font-bold text-red-400 text-sm">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Database Statistics -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-3">
+          <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2 border-b border-slate-800 pb-2">
+            <i class="fa-solid fa-database text-purple-400"></i> Estatísticas Coletivas da Turma (DB)
+          </h3>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-slate-400">Total de Apostas no Banco:</span>
+              <span id="globalTotalBets" class="font-extrabold text-slate-200">0</span>
+            </div>
+
+            <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-slate-400">Taxa Média de Ganho do Usuário:</span>
+              <span id="globalWinRate" class="font-extrabold text-blue-400">0.00%</span>
+            </div>
+
+            <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-slate-400">Lucro Acumulado da Casa:</span>
+              <span id="globalHouseProfit" class="font-extrabold text-red-400">0 EduCoins</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- RIGHT COLUMN: BETTING AREA, PROBABILITIES & CHARTS (LG: 8) -->
+      <!-- ==================================================== -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- GAME MODE SELECTOR & BETTING INTERFACE -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-4">
+          
+          <!-- Mode Selection Tabs -->
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+            <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+              <i class="fa-solid fa-gamepad text-purple-400"></i> Selecione o Jogo Didático
+            </h2>
+
+            <div class="flex flex-wrap items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1 text-xs">
+              <button id="tabRoulette" onclick="switchGameTab('roulette')"
+                      class="game-tab-btn px-3 py-1.5 rounded-lg font-medium text-white bg-blue-600 shadow transition">
+                <i class="fa-solid fa-dharmachakra"></i> Roleta Francesa
+              </button>
+              <button id="tabCoinFlip" onclick="switchGameTab('coinflip')"
+                      class="game-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-coins"></i> Cara ou Coroa com Rake
+              </button>
+              <button id="tabDice" onclick="switchGameTab('dice')"
+                      class="game-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-dice"></i> Dados Customizáveis
+              </button>
+              <button id="tabSports" onclick="switchGameTab('sports')"
+                      class="game-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-futbol text-emerald-400"></i> Apostas Esportivas (Múltiplas)
+              </button>
+            </div>
+          </div>
+
+          <!-- GAME AREA CONTENT CONTAINER -->
+          <div id="gameContentArea" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 my-4">
+            
+            <!-- GAME 1: ROULETTE -->
+            <div id="gameRoulette" class="space-y-4">
+              <div class="text-xs text-slate-300 space-y-1">
+                <h4 class="font-bold text-slate-100 text-sm">Roleta Europeia/Francesa (Com o Zero Verde)</h4>
+                <p class="text-slate-400">
+                  A roleta possui números de 1 a 36 (metade vermelhos, metade pretos) e o número 0 (verde). O 0 garante a vantagem matemática da casa (2,70%).
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                <button onclick="selectRouletteChoice('vermelho')" id="btnRouletteRed" 
+                        class="roulette-opt border-2 border-red-500 bg-red-600/20 text-red-300 font-bold p-3 rounded-xl hover:bg-red-600/30 transition flex flex-col items-center">
+                  <span>Vermelho</span>
+                  <span class="text-[10px] opacity-80">Paga 2.0x</span>
+                </button>
+
+                <button onclick="selectRouletteChoice('preto')" id="btnRouletteBlack" 
+                        class="roulette-opt border-2 border-slate-700 bg-slate-800/40 text-slate-300 font-bold p-3 rounded-xl hover:bg-slate-800 transition flex flex-col items-center">
+                  <span>Preto</span>
+                  <span class="text-[10px] opacity-80">Paga 2.0x</span>
+                </button>
+
+                <button onclick="selectRouletteChoice('verde')" id="btnRouletteGreen" 
+                        class="roulette-opt border-2 border-emerald-500 bg-emerald-600/20 text-emerald-300 font-bold p-3 rounded-xl hover:bg-emerald-600/30 transition flex flex-col items-center col-span-2 sm:col-span-1">
+                  <span>Zero (Verde)</span>
+                  <span class="text-[10px] opacity-80">Paga 36.0x</span>
+                </button>
+              </div>
+
+              <!-- Animated Wheel Graphic Simulation -->
+              <div class="flex items-center justify-center py-2">
+                <div id="rouletteWheel" class="w-16 h-16 rounded-full border-4 border-dashed border-amber-400 flex items-center justify-center text-xl font-black text-amber-400 transition-all duration-500">
+                  <i class="fa-solid fa-dharmachakra"></i>
+                </div>
+                <div id="rouletteResultDisplay" class="ml-4 font-bold text-lg text-white hidden"></div>
+              </div>
+            </div>
+
+            <!-- GAME 2: COIN FLIP WITH HOUSE RAKE -->
+            <div id="gameCoinFlip" class="hidden space-y-4">
+              <div class="text-xs text-slate-300 space-y-1">
+                <h4 class="font-bold text-slate-100 text-sm">Cara ou Coroa com Taxa da Casa (Vigorish/Rake)</h4>
+                <p class="text-slate-400">
+                  A chance de sair cara ou coroa é de exatamente 50%. Porém, a casa paga apenas 1.80x o valor apostado (retendo uma taxa de 10%).
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 pt-2">
+                <button onclick="selectCoinChoice('cara')" id="btnCoinCara" 
+                        class="coin-opt border-2 border-blue-500 bg-blue-600/20 text-blue-300 font-bold p-3 rounded-xl hover:bg-blue-600/30 transition flex flex-col items-center">
+                  <i class="fa-solid fa-coins text-xl mb-1 text-amber-400"></i>
+                  <span>Cara</span>
+                  <span class="text-[10px] opacity-80">Retorno 1.80x</span>
+                </button>
+
+                <button onclick="selectCoinChoice('coroa')" id="btnCoinCoroa" 
+                        class="coin-opt border-2 border-slate-700 bg-slate-800/40 text-slate-300 font-bold p-3 rounded-xl hover:bg-slate-800 transition flex flex-col items-center">
+                  <i class="fa-solid fa-crown text-xl mb-1 text-amber-400"></i>
+                  <span>Coroa</span>
+                  <span class="text-[10px] opacity-80">Retorno 1.80x</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-center py-2">
+                <div id="coinGraphic" class="w-12 h-12 rounded-full bg-amber-400 border-2 border-amber-200 flex items-center justify-center text-slate-950 font-black text-lg transition-transform duration-500">
+                  <i class="fa-solid fa-coins"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- GAME 3: CUSTOMIZABLE DICE -->
+            <div id="gameDice" class="hidden space-y-4">
+              <div class="text-xs text-slate-300 space-y-1">
+                <h4 class="font-bold text-slate-100 text-sm">Dado Virtual com Ajuste de Probabilidade</h4>
+                <p class="text-slate-400">
+                  Escolha um número alvo (1 a 100). Você ganha se o dado sortear um valor MENOR que o selecionado. O multiplicador ajusta-se automaticamente com margem da casa de 4%.
+                </p>
+              </div>
+
+              <div class="space-y-2 pt-2">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-slate-300">Número Alvo: <span id="diceTargetVal" class="text-blue-400">50</span></span>
+                  <span class="text-slate-300">Multiplicador: <span id="diceMultiplierVal" class="text-amber-400">1.92x</span></span>
+                </div>
+                <input type="range" id="diceRange" min="5" max="95" value="50" oninput="updateDiceControls()"
+                       class="w-full accent-blue-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+              </div>
+
+              <div class="flex items-center justify-center py-2">
+                <div class="text-center">
+                  <span class="text-xs text-slate-400 block">Último Sorteio</span>
+                  <div id="diceDisplay" class="text-2xl font-black text-white">--</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GAME 4: SPORTS BETTING ACCUMULATOR (MINIMAL WINNING ODDS DEMO) -->
+            <div id="gameSports" class="hidden space-y-4">
+              <div class="text-xs text-slate-300 space-y-1">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-ticket text-emerald-400"></i> Bilhete de Aposta Esportiva Múltipla (Combinada)
+                  </h4>
+                  <span class="bg-red-500/20 text-red-300 border border-red-500/30 text-[10px] px-2 py-0.5 rounded-full font-bold">
+                    Efeito Múltipla: Chance Mínima do Usuário
+                  </span>
+                </div>
+                <p class="text-slate-400">
+                  Selecione os palpites dos jogos abaixo. Em bilhetes múltiplos, para ganhar a aposta é necessário <strong>acertar TODOS os jogos</strong>. A probabilidade individual de cada jogo se multiplica, reduzindo sua chance real de ganho para quase zero.
+                </p>
+              </div>
+
+              <!-- List of Simulated Matches -->
+              <div class="space-y-2.5 pt-1" id="sportsMatchesContainer">
+                <!-- Rendered via JavaScript -->
+              </div>
+
+              <!-- Parlay Summary Box -->
+              <div class="bg-slate-900 border border-emerald-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between text-xs gap-2">
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">Cotação Total (Odd do Bilhete):</span>
+                  <span id="sportsTotalOdd" class="text-lg font-black text-amber-400">12.50x</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">Jogos Selecionados:</span>
+                  <span id="sportsMatchesCount" class="text-sm font-bold text-slate-200">4 de 4</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">Chance Real Combinada de Ganhar:</span>
+                  <span id="sportsRealWinProb" class="text-lg font-black text-red-400">1.85%</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BETTING CONTROLS & DYNAMIC MATHEMATICAL INDICATORS -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Bet Input Control -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-3">
+              <label class="block text-xs font-semibold text-slate-300">Valor da Aposta (EduCoins)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="betAmountInput" min="1" max="1000" value="10" oninput="calculateOddsAndEV()"
+                       class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base font-bold text-amber-400 focus:outline-none focus:border-blue-500">
+                <div class="flex gap-1">
+                  <button onclick="setBetAmount(5)" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-2.5 py-2 rounded-lg font-bold">5</button>
+                  <button onclick="setBetAmount(10)" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-2.5 py-2 rounded-lg font-bold">10</button>
+                  <button onclick="setBetAmount(25)" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-2.5 py-2 rounded-lg font-bold">25</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="executeBet()" 
+                        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3 rounded-xl text-sm transition shadow-lg shadow-blue-600/20 active:scale-95 flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-play"></i> Apostar 1x
+                </button>
+
+                <button onclick="autoSimulate(50)" title="Lei dos Grandes Números: Executa 50 apostas instantâneas"
+                        class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 rounded-xl text-xs transition shadow-lg shadow-purple-700/20 flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-forward-fast"></i> Simular 50x
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Mathematical Metrics Box -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+              <h4 class="font-bold text-slate-200 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                <span><i class="fa-solid fa-square-root-variable text-blue-400"></i> Análise de Expectativa</span>
+                <span class="text-[10px] text-slate-400 font-normal">Tempo Real</span>
+              </h4>
+
+              <div class="flex justify-between items-center">
+                <span class="text-userBlue-500 font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-user-check"></i> Probabilidade de Vitória (Usuário):
+                </span>
+                <span id="displayUserWinProb" class="font-black text-userBlue-500 text-sm">48.65%</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-houseRed-500 font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-shield-halved"></i> Probabilidade de Perda / Vantagem Casa:
+                </span>
+                <span id="displayUserLossProb" class="font-black text-houseRed-500 text-sm">51.35%</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-amber-400 font-bold">Margem de Lucro da Casa (House Edge):</span>
+                <span id="displayHouseEdge" class="font-black text-amber-400 text-sm">2.70%</span>
+              </div>
+
+              <div class="pt-1 border-t border-slate-800">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-300 font-bold">Valor Esperado (EV):</span>
+                  <span id="displayEV" class="font-bold text-red-400">-0.27 EduCoins</span>
+                </div>
+                <p id="evVerdict" class="text-[10px] text-red-400 font-medium mt-0.5">Expectativa Negativa: Perda esperada por aposta.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- INTERACTIVE CHARTS & VISUALIZATIONS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Chart 1: Wins vs Losses Pie/Doughnut -->
+          <div class="glass-panel rounded-2xl p-4 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-slate-100 text-xs flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-blue-400"></i> Proporção: Usuário (Azul) vs Casa (Vermelho)
+            </h3>
+            <div class="h-48 relative flex items-center justify-center">
+              <canvas id="chartWinLoss"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Balance History vs House Profit -->
+          <div class="glass-panel rounded-2xl p-4 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-slate-100 text-xs flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-purple-400"></i> Evolução: Saldo x Lucro da Casa
+            </h3>
+            <div class="h-48 relative">
+              <canvas id="chartEvolucion"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RECENT BETS LOG TABLE -->
+        <div class="glass-panel rounded-2xl p-4 border border-slate-800 space-y-3">
+          <h3 class="font-bold text-slate-100 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Histórico Recente de Apostas
+          </h3>
+
+          <div class="overflow-x-auto max-h-40 custom-scrollbar">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-900 text-slate-400 sticky top-0 uppercase text-[10px]">
+                <tr>
+                  <th class="p-2">Hora</th>
+                  <th class="p-2">Jogo</th>
+                  <th class="p-2">Aposta</th>
+                  <th class="p-2">Resultado</th>
+                  <th class="p-2">Lucro/Prejuízo</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody" class="divide-y divide-slate-800/50">
+                <tr>
+                  <td colspan="5" class="p-3 text-center text-slate-500 italic">Nenhuma aposta realizada nesta sessão.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- TOAST NOTIFICATION SYSTEM -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      EduBet - Plataforma Educacional de Probabilidade e Estatística &copy; 2026. Desenvolvido para Fins Didáticos.
+    </div>
+  </footer>
+
+  <!-- FIREBASE & APPLICATION LOGIC MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, query, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    /* Firebase Configuration fallback mode */
+    const firebaseConfig = {
+      apiKey: "AIzaSyDemoEduBetKeyForEducationalUseOnly",
+      authDomain: "edubet-demo.firebaseapp.com",
+      projectId: "edubet-demo",
+      storageBucket: "edubet-demo.appspot.com",
+      messagingSenderId: "123456789012",
+      appId: "1:123456789012:web:demo123456"
+    };
+
+    let db = null;
+    let appId = "edubet_default";
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Modo offline/local de simulação ativado.");
+    }
+
+    /* Application Local State */
+    let currentUser = null;
+    let userProfile = {
+      username: '',
+      balance: 100,
+      totalBets: 0,
+      totalWins: 0,
+      totalLosses: 0,
+      totalBetAmount: 0
+    };
+
+    let userBetLogs = [];
+    let currentGame = 'roulette'; 
+    let selectedChoice = 'vermelho';
+    let balanceHistory = [100];
+    let houseProfitHistory = [0];
+
+    /* Global aggregate database counters */
+    let globalStats = {
+      totalBets: 0,
+      totalWins: 0,
+      totalHouseProfit: 0
+    };
+
+    /* Chart instances */
+    let winLossChart = null;
+    let evolutionChart = null;
+
+    /* Sports betting matches state */
+    const sportsMatches = [
+      {
+        id: 'm1',
+        home: 'Flamengo',
+        away: 'Palmeiras',
+        homeProb: 0.42,
+        drawProb: 0.28,
+        awayProb: 0.30,
+        oddsHome: 2.10,
+        oddsDraw: 3.10,
+        oddsAway: 2.90,
+        selected: 'home'
+      },
+      {
+        id: 'm2',
+        home: 'Real Madrid',
+        away: 'Barcelona',
+        homeProb: 0.45,
+        drawProb: 0.25,
+        awayProb: 0.30,
+        oddsHome: 2.00,
+        oddsDraw: 3.40,
+        oddsAway: 2.80,
+        selected: 'home'
+      },
+      {
+        id: 'm3',
+        home: 'Manchester City',
+        away: 'Arsenal',
+        homeProb: 0.48,
+        drawProb: 0.27,
+        awayProb: 0.25,
+        oddsHome: 1.90,
+        oddsDraw: 3.30,
+        oddsAway: 3.50,
+        selected: 'home'
+      },
+      {
+        id: 'm4',
+        home: 'Boca Juniors',
+        away: 'River Plate',
+        homeProb: 0.35,
+        drawProb: 0.35,
+        awayProb: 0.30,
+        oddsHome: 2.50,
+        oddsDraw: 2.70,
+        oddsAway: 3.00,
+        selected: 'draw'
+      }
+    ];
+
+    /* Initialize Application on DOM Content Loaded */
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      setupEventListeners();
+      calculateOddsAndEV();
+      renderSportsMatches();
+
+      /* Check local storage auto login */
+      const savedUser = localStorage.getItem('edubet_username');
+      if (savedUser) {
+        document.getElementById('usernameInput').value = savedUser;
+        document.getElementById('passwordInput').value = "123456";
+        loginUser(savedUser);
+      }
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold transition transform translate-y-2 opacity-0 duration-300 ${
+        type === 'success' ? 'bg-emerald-950 border-emerald-500/50 text-emerald-200' :
+        type === 'error' ? 'bg-red-950 border-red-500/50 text-red-200' :
+        type === 'warning' ? 'bg-amber-950 border-amber-500/50 text-amber-200' :
+        'bg-slate-900 border-slate-700 text-slate-200'
+      }`;
+
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info';
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    /* Auth handling */
+    function setupEventListeners() {
+      const loginForm = document.getElementById('loginForm');
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('usernameInput').value.trim();
+        if (u) {
+          loginUser(u);
+        }
+      });
+    }
+
+    async function loginUser(username) {
+      currentUser = username;
+      localStorage.setItem('edubet_username', username);
+
+      userProfile = {
+        username: username,
+        balance: 100,
+        totalBets: 0,
+        totalWins: 0,
+        totalLosses: 0,
+        totalBetAmount: 0
+      };
+
+      /* Attempt loading existing profile from local storage or Firestore */
+      const localData = localStorage.getItem(`edubet_data_${username}`);
+      if (localData) {
+        try {
+          userProfile = JSON.parse(localData);
+          /* Garantir que o saldo seja sempre mantido como número */
+          userProfile.balance = Number(userProfile.balance) || 100;
+        } catch (e) {}
+      }
+
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('userProfilePanel').classList.remove('hidden');
+      document.getElementById('topBalanceWidget').classList.remove('hidden');
+      document.getElementById('profileUsername').innerText = username;
+      document.getElementById('authStatusBadge').innerText = "Autenticado";
+      document.getElementById('authStatusBadge').className = "text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold border border-emerald-500/30";
+
+      updateUserUI();
+      showToast(`Bem-vindo, ${username}! Saldo de 100 EduCoins carregado.`, 'success');
+
+      /* Try to sync with Firestore if online */
+      if (db) {
+        try {
+          const userRef = doc(db, 'artifacts', appId, 'users', username);
+          const docSnap = await getDoc(userRef);
+          if (docSnap.exists()) {
+            const dbData = docSnap.data();
+            userProfile = { ...userProfile, ...dbData };
+            updateUserUI();
+          } else {
+            await setDoc(userRef, userProfile);
+          }
+        } catch (err) {
+          console.log("Serviço de nuvem em modo offline local.");
+        }
+      }
+    }
+
+    window.logoutUser = function() {
+      currentUser = null;
+      localStorage.removeItem('edubet_username');
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('userProfilePanel').classList.add('hidden');
+      document.getElementById('topBalanceWidget').classList.add('hidden');
+      document.getElementById('authStatusBadge').innerText = "Visitante";
+      document.getElementById('authStatusBadge').className = "text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-semibold";
+      showToast('Sessão encerrada com sucesso.');
+    };
+
+    window.resetBalance = function() {
+      userProfile.balance = 100;
+      balanceHistory = [100];
+      showToast('Saldo reiniciado para 100.00 EduCoins!', 'info');
+      updateUserUI();
+      updateCharts();
+      saveUserProfile();
+    };
+
+    function saveUserProfile() {
+      if (!currentUser) return;
+      localStorage.setItem(`edubet_data_${currentUser}`, JSON.stringify(userProfile));
+
+      if (db) {
+        try {
+          const userRef = doc(db, 'artifacts', appId, 'users', currentUser);
+          setDoc(userRef, userProfile, { merge: true });
+        } catch (err) {}
+      }
+    }
+
+    window.switchGameTab = function(game) {
+      currentGame = game;
+      
+      document.querySelectorAll('.game-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-400');
+      });
+
+      document.getElementById('gameRoulette').classList.add('hidden');
+      document.getElementById('gameCoinFlip').classList.add('hidden');
+      document.getElementById('gameDice').classList.add('hidden');
+      document.getElementById('gameSports').classList.add('hidden');
+
+      if (game === 'roulette') {
+        document.getElementById('tabRoulette').classList.add('bg-blue-600', 'text-white', 'shadow');
+        document.getElementById('gameRoulette').classList.remove('hidden');
+        selectedChoice = 'vermelho';
+      } else if (game === 'coinflip') {
+        document.getElementById('tabCoinFlip').classList.add('bg-blue-600', 'text-white', 'shadow');
+        document.getElementById('gameCoinFlip').classList.remove('hidden');
+        selectedChoice = 'cara';
+      } else if (game === 'dice') {
+        document.getElementById('tabDice').classList.add('bg-blue-600', 'text-white', 'shadow');
+        document.getElementById('gameDice').classList.remove('hidden');
+        selectedChoice = 'dice_under';
+      } else if (game === 'sports') {
+        document.getElementById('tabSports').classList.add('bg-blue-600', 'text-white', 'shadow');
+        document.getElementById('gameSports').classList.remove('hidden');
+        selectedChoice = 'parlay';
+        renderSportsMatches();
+      }
+
+      calculateOddsAndEV();
+    };
+
+    window.selectRouletteChoice = function(choice) {
+      selectedChoice = choice;
+      document.querySelectorAll('.roulette-opt').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+      if (choice === 'vermelho') document.getElementById('btnRouletteRed').classList.add('ring-2', 'ring-white');
+      if (choice === 'preto') document.getElementById('btnRouletteBlack').classList.add('ring-2', 'ring-white');
+      if (choice === 'verde') document.getElementById('btnRouletteGreen').classList.add('ring-2', 'ring-white');
+      calculateOddsAndEV();
+    };
+
+    window.selectCoinChoice = function(choice) {
+      selectedChoice = choice;
+      document.querySelectorAll('.coin-opt').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+      if (choice === 'cara') document.getElementById('btnCoinCara').classList.add('ring-2', 'ring-white');
+      if (choice === 'coroa') document.getElementById('btnCoinCoroa').classList.add('ring-2', 'ring-white');
+      calculateOddsAndEV();
+    };
+
+    window.updateDiceControls = function() {
+      const val = parseInt(document.getElementById('diceRange').value);
+      document.getElementById('diceTargetVal').innerText = val;
+      const mult = ((100 / val) * 0.96).toFixed(2);
+      document.getElementById('diceMultiplierVal').innerText = `${mult}x`;
+      calculateOddsAndEV();
+    };
+
+    function renderSportsMatches() {
+      const container = document.getElementById('sportsMatchesContainer');
+      if (!container) return;
+
+      container.innerHTML = sportsMatches.map((m, idx) => `
+        <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 font-bold text-slate-200">
+            <span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-400 font-bold">${idx + 1}</span>
+            <span>${m.home} <span class="text-slate-500 font-normal">vs</span> ${m.away}</span>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+            <button onclick="selectMatchOutcome('${m.id}', 'home')" 
+                    class="px-2.5 py-1.5 rounded-lg border text-center transition font-semibold ${m.selected === 'home' ? 'bg-emerald-600 text-white border-emerald-400 shadow' : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'}">
+              1 (${m.home})<br><span class="text-[10px] opacity-80">${m.oddsHome.toFixed(2)}x</span>
+            </button>
+
+            <button onclick="selectMatchOutcome('${m.id}', 'draw')" 
+                    class="px-2.5 py-1.5 rounded-lg border text-center transition font-semibold ${m.selected === 'draw' ? 'bg-amber-600 text-white border-amber-400 shadow' : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'}">
+              X (Empate)<br><span class="text-[10px] opacity-80">${m.oddsDraw.toFixed(2)}x</span>
+            </button>
+
+            <button onclick="selectMatchOutcome('${m.id}', 'away')" 
+                    class="px-2.5 py-1.5 rounded-lg border text-center transition font-semibold ${m.selected === 'away' ? 'bg-blue-600 text-white border-blue-400 shadow' : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'}">
+              2 (${m.away})<br><span class="text-[10px] opacity-80">${m.oddsAway.toFixed(2)}x</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      calculateOddsAndEV();
+    }
+
+    window.selectMatchOutcome = function(matchId, outcome) {
+      const match = sportsMatches.find(m => m.id === matchId);
+      if (match) {
+        match.selected = outcome;
+        renderSportsMatches();
+      }
+    };
+
+    window.setBetAmount = function(amt) {
+      document.getElementById('betAmountInput').value = amt;
+      calculateOddsAndEV();
+    };
+
+    function calculateOddsAndEV() {
+      let winProb = 0;
+      let lossProb = 0;
+      let houseEdge = 0;
+      let multiplier = 2.0;
+
+      if (currentGame === 'roulette') {
+        if (selectedChoice === 'verde') {
+          winProb = 1 / 37;
+          multiplier = 36.0;
+        } else {
+          winProb = 18 / 37;
+          multiplier = 2.0;
+        }
+        lossProb = 1 - winProb;
+        houseEdge = (1 / 37) * 100;
+      } else if (currentGame === 'coinflip') {
+        winProb = 0.50;
+        lossProb = 0.50;
+        multiplier = 1.80;
+        houseEdge = 10.0;
+      } else if (currentGame === 'dice') {
+        const target = parseInt(document.getElementById('diceRange').value || 50);
+        winProb = target / 100;
+        lossProb = (100 - target) / 100;
+        multiplier = (100 / target) * 0.96;
+        houseEdge = 4.0;
+      } else if (currentGame === 'sports') {
+        let combinedProb = 1.0;
+        let totalOdd = 1.0;
+
+        sportsMatches.forEach(m => {
+          if (m.selected === 'home') {
+            combinedProb *= m.homeProb;
+            totalOdd *= m.oddsHome;
+          } else if (m.selected === 'draw') {
+            combinedProb *= m.drawProb;
+            totalOdd *= m.oddsDraw;
+          } else if (m.selected === 'away') {
+            combinedProb *= m.awayProb;
+            totalOdd *= m.oddsAway;
+          }
+        });
+
+        winProb = combinedProb; 
+        lossProb = 1 - winProb;
+        multiplier = totalOdd;
+        houseEdge = Math.max((1 - (winProb * multiplier)) * 100, 15.0);
+
+        const totalOddEl = document.getElementById('sportsTotalOdd');
+        const realWinProbEl = document.getElementById('sportsRealWinProb');
+        if (totalOddEl) totalOddEl.innerText = `${totalOdd.toFixed(2)}x`;
+        if (realWinProbEl) realWinProbEl.innerText = `${(winProb * 100).toFixed(2)}%`;
+      }
+
+      const betAmt = parseFloat(document.getElementById('betAmountInput')?.value || 10);
+      const netGain = (betAmt * multiplier) - betAmt;
+      const ev = (winProb * netGain) - (lossProb * betAmt);
+
+      document.getElementById('displayUserWinProb').innerText = `${(winProb * 100).toFixed(2)}%`;
+      document.getElementById('displayUserLossProb').innerText = `${(lossProb * 100).toFixed(2)}%`;
+      document.getElementById('displayHouseEdge').innerText = `${Math.max(houseEdge, 0).toFixed(2)}%`;
+      
+      const evDisplay = document.getElementById('displayEV');
+      evDisplay.innerText = `${ev >= 0 ? '+' : ''}${ev.toFixed(3)} EduCoins`;
+      if (ev < 0) {
+        evDisplay.className = "font-extrabold text-red-400 text-sm";
+        document.getElementById('evVerdict').innerText = "Expectativa Negativa: Vantagem estatística da casa!";
+        document.getElementById('evVerdict').className = "text-[10px] text-red-400 font-medium mt-0.5";
+      } else {
+        evDisplay.className = "font-extrabold text-emerald-400 text-sm";
+        document.getElementById('evVerdict').innerText = "Expectativa Positiva";
+        document.getElementById('evVerdict').className = "text-[10px] text-emerald-400 font-medium mt-0.5";
+      }
+    }
+
+    window.executeBet = async function() {
+      if (!currentUser) {
+        showToast("Por favor, faça a identificação do estudante à esquerda para apostar!", "warning");
+        return;
+      }
+
+      const betAmount = parseInt(document.getElementById('betAmountInput').value);
+      if (isNaN(betAmount) || betAmount <= 0) {
+        showToast("Insira um valor de aposta válido.", "warning");
+        return;
+      }
+
+      if (userProfile.balance < betAmount) {
+        showToast("Saldo insuficiente de EduCoins! Clique no botão de reiniciar no topo.", "error");
+        return;
+      }
+
+      let isWin = false;
+      let resultText = '';
+      let payout = 0;
+
+      if (currentGame === 'roulette') {
+        const roll = Math.floor(Math.random() * 37);
+        let color = 'verde';
+        if (roll >= 1 && roll <= 18) color = 'vermelho';
+        if (roll >= 19 && roll <= 36) color = 'preto';
+
+        const wheel = document.getElementById('rouletteWheel');
+        const resDisp = document.getElementById('rouletteResultDisplay');
+        wheel.classList.add('rotate-[720deg]');
+        
+        setTimeout(() => {
+          wheel.classList.remove('rotate-[720deg]');
+          resDisp.innerText = `${roll} (${color.substring(0,1).toUpperCase()})`;
+          resDisp.classList.remove('hidden');
+        }, 300);
+
+        if (selectedChoice === 'verde') {
+          isWin = (roll === 0);
+          payout = isWin ? betAmount * 36 : 0;
+        } else {
+          isWin = (selectedChoice === color);
+          payout = isWin ? betAmount * 2 : 0;
+        }
+        resultText = `Roleta: Sortear N.º ${roll} (${color.toUpperCase()})`;
+
+      } else if (currentGame === 'coinflip') {
+        const isCara = Math.random() < 0.5;
+        const resultSide = isCara ? 'cara' : 'coroa';
+        
+        const coin = document.getElementById('coinGraphic');
+        coin.style.transform = "rotateY(720deg)";
+        setTimeout(() => { coin.style.transform = "none"; }, 400);
+
+        isWin = (selectedChoice === resultSide);
+        resultText = `Moeda: Resultado ${resultSide.toUpperCase()}`;
+        payout = isWin ? Math.floor(betAmount * 1.80) : 0;
+
+      } else if (currentGame === 'dice') {
+        const target = parseInt(document.getElementById('diceRange').value);
+        const diceRoll = Math.floor(Math.random() * 100) + 1;
+        document.getElementById('diceDisplay').innerText = diceRoll;
+
+        isWin = (diceRoll <= target);
+        const mult = (100 / target) * 0.96;
+        resultText = `Dado: Sorteado ${diceRoll} (Alvo < ${target})`;
+        payout = isWin ? Math.floor(betAmount * mult) : 0;
+
+      } else if (currentGame === 'sports') {
+        let parlaySuccess = true;
+        let totalOdd = 1.0;
+        let failedMatch = '';
+
+        sportsMatches.forEach(m => {
+          const rand = Math.random();
+          let matchResult = 'home';
+          if (rand < m.homeProb) {
+            matchResult = 'home';
+          } else if (rand < m.homeProb + m.drawProb) {
+            matchResult = 'draw';
+          } else {
+            matchResult = 'away';
+          }
+
+          let selectedOdd = m.oddsHome;
+          if (m.selected === 'draw') selectedOdd = m.oddsDraw;
+          if (m.selected === 'away') selectedOdd = m.oddsAway;
+
+          totalOdd *= selectedOdd;
+
+          if (m.selected !== matchResult) {
+            parlaySuccess = false;
+            if (!failedMatch) failedMatch = `${m.home} vs ${m.away}`;
+          }
+        });
+
+        isWin = parlaySuccess;
+        payout = isWin ? Math.floor(betAmount * totalOdd) : 0;
+        resultText = isWin 
+          ? `Bilhete Múltiplo GANHO! (${totalOdd.toFixed(2)}x)` 
+          : `Bilhete PERDIDO! (Errou em: ${failedMatch})`;
+      }
+
+      /* Update Local User Profile */
+      userProfile.balance = Number(userProfile.balance) || 0;
+
+      if (currentGame === 'roulette') {
+        const roll = Math.floor(Math.random() * 37);
+        let color = 'verde';
+        if (roll >= 1 && roll <= 18) color = 'vermelho';
+        if (roll >= 19 && roll <= 36) color = 'preto';
+
+        const wheel = document.getElementById('rouletteWheel');
+        const resDisp = document.getElementById('rouletteResultDisplay');
+        wheel.classList.add('rotate-[720deg]');
+        
+        setTimeout(() => {
+          wheel.classList.remove('rotate-[720deg]');
+          resDisp.innerText = `${roll} (${color.substring(0,1).toUpperCase()})`;
+          resDisp.classList.remove('hidden');
+        }, 300);
+
+        if (selectedChoice === 'verde') {
+          isWin = (roll === 0);
+          payout = isWin ? betAmount * 36 : 0;
+        } else {
+          isWin = (selectedChoice === color);
+          payout = isWin ? betAmount * 2 : 0;
+        }
+        resultText = `Roleta: Sortear N.º ${roll} (${color.toUpperCase()})`;
+
+      } else if (currentGame === 'coinflip') {
+        const isCara = Math.random() < 0.5;
+        const resultSide = isCara ? 'cara' : 'coroa';
+        
+        const coin = document.getElementById('coinGraphic');
+        coin.style.transform = "rotateY(720deg)";
+        setTimeout(() => { coin.style.transform = "none"; }, 400);
+
+        isWin = (selectedChoice === resultSide);
+        resultText = `Moeda: Resultado ${resultSide.toUpperCase()}`;
+        payout = isWin ? Number((betAmount * 1.80).toFixed(2)) : 0;
+
+      } else if (currentGame === 'dice') {
+        const target = parseInt(document.getElementById('diceRange').value);
+        const diceRoll = Math.floor(Math.random() * 100) + 1;
+        document.getElementById('diceDisplay').innerText = diceRoll;
+
+        isWin = (diceRoll <= target);
+        const mult = (100 / target) * 0.96;
+        resultText = `Dado: Sorteado ${diceRoll} (Alvo < ${target})`;
+        payout = isWin ? Number((betAmount * mult).toFixed(2)) : 0;
+
+      } else if (currentGame === 'sports') {
+        let parlaySuccess = true;
+        let totalOdd = 1.0;
+        let failedMatch = '';
+
+        sportsMatches.forEach(m => {
+          const rand = Math.random();
+          let matchResult = 'home';
+          if (rand < m.homeProb) {
+            matchResult = 'home';
+          } else if (rand < m.homeProb + m.drawProb) {
+            matchResult = 'draw';
+          } else {
+            matchResult = 'away';
+          }
+
+          let selectedOdd = m.oddsHome;
+          if (m.selected === 'draw') selectedOdd = m.oddsDraw;
+          if (m.selected === 'away') selectedOdd = m.oddsAway;
+
+          totalOdd *= selectedOdd;
+
+          if (m.selected !== matchResult) {
+            parlaySuccess = false;
+            if (!failedMatch) failedMatch = `${m.home} vs ${m.away}`;
+          }
+        });
+
+        isWin = parlaySuccess;
+        payout = isWin ? Number((betAmount * totalOdd).toFixed(2)) : 0;
+        resultText = isWin 
+          ? `Bilhete Múltiplo GANHO! (${totalOdd.toFixed(2)}x)` 
+          : `Bilhete PERDIDO! (Errou em: ${failedMatch})`;
+      }
+
+      /* Deduz o valor apostado e credita o prêmio total em caso de vitória */
+      userProfile.balance -= betAmount;
+      if (isWin) {
+        userProfile.balance += payout;
+      }
+
+      const netChange = isWin ? (payout - betAmount) : -betAmount;
+      const houseGain = isWin ? (betAmount - payout) : betAmount;
+
+      userProfile.totalBets++;
+      userProfile.totalBetAmount += betAmount;
+      if (isWin) userProfile.totalWins++;
+      else userProfile.totalLosses++;
+
+      balanceHistory.push(userProfile.balance);
+      const currentHouseProf = houseProfitHistory[houseProfitHistory.length - 1] + houseGain;
+      houseProfitHistory.push(currentHouseProf);
+
+      /* Update Global DB Counter simulated */
+      globalStats.totalBets++;
+      if (isWin) globalStats.totalWins++;
+      globalStats.totalHouseProfit += houseGain;
+
+      if (isWin) {
+        showToast(`Vitória! +${payout.toFixed(2)} EduCoins creditados (Lucro líquido: +${netChange.toFixed(2)})!`, "success");
+      } else {
+        showToast(`Derrota! Perdeu ${betAmount} EduCoins (${resultText})`, "error");
+      }
+
+      updateUserUI();
+      updateCharts();
+
+      const betLog = {
+        timestamp: new Date().toLocaleTimeString('pt-BR'),
+        game: currentGame,
+        betAmount: betAmount,
+        isWin: isWin,
+        payout: payout,
+        netChange: netChange,
+        details: resultText
+      };
+
+      userBetLogs.unshift(betLog);
+      renderHistoryList();
+      saveUserProfile();
+    };
+
+    window.autoSimulate = function(count = 50) {
+      if (!currentUser) {
+        showToast("Faça login para executar a simulação!", "warning");
+        return;
+      }
+      const betAmt = parseInt(document.getElementById('betAmountInput').value || 10);
+      showToast(`Simulando ${count} apostas no modo rápido (Lei dos Grandes Números)...`, "info");
+
+      let winsCount = 0;
+      let lossesCount = 0;
+
+      for (let i = 0; i < count; i++) {
+        if (userProfile.balance < betAmt) break;
+
+        let win = false;
+        let payout = 0;
+
+        if (currentGame === 'roulette') {
+          const roll = Math.floor(Math.random() * 37);
+          let color = roll === 0 ? 'verde' : (roll <= 18 ? 'vermelho' : 'preto');
+          win = (selectedChoice === color);
+          payout = win ? (selectedChoice === 'verde' ? betAmt * 36 : betAmt * 2) : 0;
+        } else if (currentGame === 'coinflip') {
+          win = Math.random() < 0.5;
+          payout = win ? Number((betAmt * 1.80).toFixed(2)) : 0;
+        } else if (currentGame === 'dice') {
+          const target = parseInt(document.getElementById('diceRange').value || 50);
+          const roll = Math.floor(Math.random() * 100) + 1;
+          win = roll <= target;
+          payout = win ? Number((betAmt * ((100 / target) * 0.96)).toFixed(2)) : 0;
+        } else if (currentGame === 'sports') {
+          let success = true;
+          let totalOdd = 1.0;
+          sportsMatches.forEach(m => {
+            const rand = Math.random();
+            let matchRes = rand < m.homeProb ? 'home' : (rand < m.homeProb + m.drawProb ? 'draw' : 'away');
+            let selOdd = m.selected === 'draw' ? m.oddsDraw : (m.selected === 'away' ? m.oddsAway : m.oddsHome);
+            totalOdd *= selOdd;
+            if (m.selected !== matchRes) success = false;
+          });
+          win = success;
+          payout = win ? Number((betAmt * totalOdd).toFixed(2)) : 0;
+        }
+
+        userProfile.balance -= betAmt;
+        if (win) {
+          userProfile.balance += payout;
+        }
+
+        const net = win ? (payout - betAmt) : -betAmt;
+        const houseGain = win ? (betAmt - payout) : betAmt;
+
+        userProfile.totalBets++;
+        userProfile.totalBetAmount += betAmt;
+
+        if (win) {
+          userProfile.totalWins++;
+          winsCount++;
+        } else {
+          userProfile.totalLosses++;
+          lossesCount++;
+        }
+
+        balanceHistory.push(userProfile.balance);
+        const currentHouseProf = houseProfitHistory[houseProfitHistory.length - 1] + houseGain;
+        houseProfitHistory.push(currentHouseProf);
+
+        globalStats.totalBets++;
+        if (win) globalStats.totalWins++;
+        globalStats.totalHouseProfit += houseGain;
+      }
+
+      updateUserUI();
+      updateCharts();
+      saveUserProfile();
+
+      showToast(`Simulação concluída: ${winsCount} Vitórias / ${lossesCount} Derrotas!`, "warning");
+    };
+
+    function updateUserUI() {
+      const balStr = userProfile.balance.toFixed(2);
+      document.getElementById('userBalanceDisplay').innerText = balStr;
+      document.getElementById('userBalanceHeader').innerText = `${balStr} EduCoins`;
+
+      document.getElementById('statTotalBets').innerText = userProfile.totalBets;
+      document.getElementById('statWins').innerText = userProfile.totalWins;
+      document.getElementById('statLosses').innerText = userProfile.totalLosses;
+
+      const pct = Math.min(Math.max((userProfile.balance / 100) * 100, 0), 100);
+      document.getElementById('balanceProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('globalTotalBets').innerText = globalStats.totalBets + userProfile.totalBets;
+      const totalGlobalWins = globalStats.totalWins + userProfile.totalWins;
+      const totalGlobalBets = globalStats.totalBets + userProfile.totalBets;
+      const winRate = totalGlobalBets > 0 ? ((totalGlobalWins / totalGlobalBets) * 100).toFixed(2) : "0.00";
+      document.getElementById('globalWinRate').innerText = `${winRate}%`;
+
+      const totHouseProf = globalStats.totalHouseProfit + (houseProfitHistory[houseProfitHistory.length - 1] || 0);
+      document.getElementById('globalHouseProfit').innerText = `${totHouseProf.toFixed(0)} EduCoins`;
+    }
+
+    function renderHistoryList() {
+      const tbody = document.getElementById('historyTableBody');
+      if (userBetLogs.length === 0) return;
+
+      tbody.innerHTML = userBetLogs.slice(0, 15).map(log => `
+        <tr class="hover:bg-slate-900/60 transition">
+          <td class="p-2 text-slate-400">${log.timestamp}</td>
+          <td class="p-2 font-semibold uppercase text-[10px]">${log.game}</td>
+          <td class="p-2 font-bold text-amber-400">${log.betAmount}</td>
+          <td class="p-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${log.isWin ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}">
+              ${log.isWin ? 'VITÓRIA' : 'DERROTA'}
+            </span>
+          </td>
+          <td class="p-2 font-bold ${log.netChange >= 0 ? 'text-blue-400' : 'text-red-400'}">
+            ${log.netChange >= 0 ? '+' : ''}${log.netChange}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function initCharts() {
+      const ctxWinLoss = document.getElementById('chartWinLoss').getContext('2d');
+      winLossChart = new Chart(ctxWinLoss, {
+        type: 'doughnut',
+        data: {
+          labels: ['Vitórias do Usuário (Azul)', 'Derrotas / Lucro Casa (Vermelho)'],
+          datasets: [{
+            data: [0, 1],
+            backgroundColor: ['#3b82f6', '#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#94a3b8', font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      const ctxEvol = document.getElementById('chartEvolucion').getContext('2d');
+      evolutionChart = new Chart(ctxEvol, {
+        type: 'line',
+        data: {
+          labels: ['0'],
+          datasets: [
+            {
+              label: 'Saldo do Usuário (EduCoins)',
+              data: [100],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Lucro da Casa (EduCoins)',
+              data: [0],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#94a3b8', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateCharts() {
+      if (winLossChart) {
+        winLossChart.data.datasets[0].data = [userProfile.totalWins, userProfile.totalLosses || 1];
+        winLossChart.update();
+      }
+
+      if (evolutionChart) {
+        const labels = balanceHistory.map((_, idx) => idx.toString());
+        evolutionChart.data.labels = labels;
+        evolutionChart.data.datasets[0].data = balanceHistory;
+        evolutionChart.data.datasets[1].data = houseProfitHistory;
+        evolutionChart.update();
+      }
+    }
+  </script>
+</body>
+</html>
